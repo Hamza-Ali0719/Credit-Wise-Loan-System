@@ -1,0 +1,53 @@
+# ==========================================================
+# SAVE MODEL + PREPROCESSING OBJECTS FOR STREAMLIT DEPLOYMENT
+# Run this cell AFTER the GridSearchCV cell that creates best_rf.
+# This cell does not change your existing model-training code.
+# ==========================================================
+
+import os
+import pickle
+from sklearn.preprocessing import LabelEncoder
+
+# Create the folder for the deployment artifact.
+os.makedirs("artifacts", exist_ok=True)
+
+# Your notebook used LabelEncoder for Education_Level.
+# LabelEncoder sorts these classes alphabetically:
+# Graduate -> 0, Not Graduate -> 1
+education_encoder = LabelEncoder()
+education_encoder.fit(["Graduate", "Not Graduate"])
+
+# Keep the same OneHotEncoder input columns used in your notebook.
+ohe_cols = [
+    "Employment_Status",
+    "Marital_Status",
+    "Loan_Purpose",
+    "Property_Area",
+    "Gender",
+    "Employer_Category"
+]
+
+# Keep the exact feature order used to train best_rf.
+feature_columns = X_train.columns.tolist()
+
+# Bundle the trained model and all fitted preprocessing objects.
+deployment_artifacts = {
+    "model": best_rf,
+    "scaler": scaler,
+    "num_imp": num_imp,
+    "cat_imp": cat_imp,
+    "ohe": ohe,
+    "education_encoder": education_encoder,
+    "numerical_cols": list(numerical_cols),
+    "categorical_cols": list(categorical_cols),
+    "ohe_cols": ohe_cols,
+    "feature_columns": feature_columns
+}
+
+# Save everything into one pickle file.
+with open("artifacts/credit_wise_loan.pkl", "wb") as file:
+    pickle.dump(deployment_artifacts, file)
+
+print("Deployment model saved successfully!")
+print("File: artifacts/credit_wise_loan.pkl")
+print("Number of model features:", len(feature_columns))
